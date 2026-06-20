@@ -1,0 +1,11 @@
+pandas 
+numpy 
+networkx 
+osmnx
+hdbscan
+fastapi 
+uvicorn
+streamlit
+requests
+pydeck
+pydantic-settings

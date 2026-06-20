@@ -1,0 +1,42 @@
+# ========================
+# Python & Environments
+# ========================
+# Do not commit your virtual environment; it is massive and OS-specific.
+venv/
+env/
+.venv/
+
+# Python compiled bytecode
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+
+# ========================
+# Data & Generated Files
+# ========================
+# Ignore raw datasets, cleaned data, and generated spatial graphs.
+# GitHub has strict file size limits, and data should not be version controlled here.
+dataset/
+*.csv
+*.json
+*.graphml
+
+# ========================
+# Environment & Secrets
+# ========================
+# Never commit your .env file. It contains your API keys, database URLs, and secrets.
+.env
+.env.*
+
+# ========================
+# OS Specific
+# ========================
+# Mac/Windows hidden files
+.DS_Store
+Thumbs.db
+
+
+cache
+workflow.txt
