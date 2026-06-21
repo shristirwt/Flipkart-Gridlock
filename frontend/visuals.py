@@ -6,8 +6,23 @@ import pandas as pd
 
 def render_dynamic_map(df: pd.DataFrame):
     """Generates an interactive 3D Scatterplot using Pydeck."""
+    
+    # 1. Check if DataFrame is empty
     if df.empty:
         st.warning("No traffic hotspots recorded for this operational shift.")
+        return
+
+    # 2. ROBUSTNESS FIX: Normalize coordinate column names
+    # Automatically fixes the mismatch between Phase 2 (center_) and Phase 4 (centroid_)
+    if "center_latitude" in df.columns:
+        df = df.rename(columns={"center_latitude": "centroid_latitude"})
+    if "center_longitude" in df.columns:
+        df = df.rename(columns={"center_longitude": "centroid_longitude"})
+
+    # 3. SAFETY CHECK: Ensure we actually have the coordinates now
+    if "centroid_latitude" not in df.columns:
+        st.error("Data Format Error: The API did not return geographic coordinates.")
+        st.write("Raw data received:", df.head(1)) # Helps with debugging if the API sent an error message
         return
 
     # Calculate map center dynamically
