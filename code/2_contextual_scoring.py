@@ -146,8 +146,18 @@ class DynamicChokeScorer:
         centroids = valid_zones.groupby('dynamic_zone_id').agg(
             center_latitude=('latitude', 'mean'),
             center_longitude=('longitude', 'mean'),
+            police_station=('police_station', lambda x: x.dropna().mode().iat[0] if not x.dropna().mode().empty else None),
+            junction_name=('junction_name', lambda x: x.dropna().mode().iat[0] if not x.dropna().mode().empty else None),
+            location=('location', lambda x: x.dropna().mode().iat[0] if not x.dropna().mode().empty else None),
             time_bin=('time_bin', 'first') # Time bin is consistent within a dynamic zone
         ).reset_index()
+        centroids['landmark_tag'] = centroids.apply(
+            lambda row: row['junction_name']
+            if pd.notna(row['junction_name']) and str(row['junction_name']).lower() != 'no junction'
+            else row['police_station'] if pd.notna(row['police_station'])
+            else row['location'],
+            axis=1
+        )
 
         # 3. Contextual Augmentation (R_z)
         centroids['road_capacity_constraint'] = self.network.get_zone_capacity(
@@ -193,6 +203,7 @@ class DynamicChokeScorer:
         # Select required output columns
         output_columns = [
             'dynamic_zone_id', 'time_bin', 'center_latitude', 'center_longitude', # <--- Added coords
+            'landmark_tag', 'police_station', 'junction_name',
             'road_capacity_constraint', 'time_bin_duration', 'vehicle_type_counts', 
             'weighted_vehicle_load', 'choke_score'
         ]

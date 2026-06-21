@@ -4,6 +4,8 @@ from app.schemas.hotspot import TimeBinEnum
 
 class ForecastResponse(BaseModel):
     dynamic_zone_id: str
+    display_name: Optional[str] = None
+    landmark_tag: Optional[str] = None
     time_bin: TimeBinEnum
     predicted_choke_score: float
     predicted_risk_level: str

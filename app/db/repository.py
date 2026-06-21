@@ -31,3 +31,11 @@ class HotspotRepository:
                and record.get("time_bin") == time_bin:
                 return record
         return None
+
+    def update_feedback(self, zone_id: str, time_bin: str, status: str, notes: Optional[str] = None) -> Optional[Dict]:
+        record = self.get_by_zone_and_time(zone_id, time_bin)
+        if not record:
+            return None
+        record["feedback_status"] = status
+        record["feedback_notes"] = notes
+        return record
