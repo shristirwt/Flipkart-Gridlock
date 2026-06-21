@@ -1,6 +1,6 @@
 # frontend/config.py
 
-API_BASE_URL = "http://127.0.0.1:8000/api"
+API_BASE_URL = "http://backend:8000/api"
 
 # Operational Shifts matching the FastAPI TimeBinEnum
 OPERATIONAL_SHIFTS = [

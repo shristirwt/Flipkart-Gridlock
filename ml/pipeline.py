@@ -5,12 +5,17 @@ import logging
 import pandas as pd
 import numpy as np
 import xgboost as xgb
+from pathlib import Path
 from datetime import datetime, timedelta
 from typing import Dict, Any, Tuple
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - [%(levelname)s] - %(message)s')
 logger = logging.getLogger("PredictiveIntelligence")
+
+BASE_DIR = Path(__file__).resolve().parents[1]
+DATASET_DIR = BASE_DIR / "dataset"
+MODEL_DIR = BASE_DIR / "ml" / "models"
 
 class TrafficFeatureEngineer:
     """Handles temporal and lag feature creation for time-series forecasting."""
@@ -111,7 +116,7 @@ class BatchInferenceEngine:
 
 if __name__ == "__main__":
     # Simulate the offline nightly cron job
-    df_historical = pd.read_json("../dataset/dynamic_zone_scores.json")
+    df_historical = pd.read_json(DATASET_DIR / "dynamic_zone_scores.json")
     
     # 1. Feature Engineering
     engineer = TrafficFeatureEngineer()
@@ -126,11 +131,11 @@ if __name__ == "__main__":
     metrics = predictor.train(df_train)
     
     # 3. Save Artifacts
-    os.makedirs("models", exist_ok=True)
-    joblib.dump(predictor.model, "models/xgboost_traffic.pkl")
-    with open("models/feature_importance.json", "w") as f:
+    MODEL_DIR.mkdir(parents=True, exist_ok=True)
+    joblib.dump(predictor.model, MODEL_DIR / "xgboost_traffic.pkl")
+    with open(MODEL_DIR / "feature_importance.json", "w") as f:
         json.dump(predictor.get_feature_importance(), f)
         
     # 4. Generate Tomorrow's Forecast
     inference = BatchInferenceEngine()
-    inference.run_inference(df_infer, predictor, "../dataset/forecast_scores.json")
+    inference.run_inference(df_infer, predictor, DATASET_DIR / "forecast_scores.json")
